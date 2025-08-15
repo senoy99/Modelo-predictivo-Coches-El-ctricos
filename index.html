@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Precio Eléctrico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to bottom right, #0e0e0e, #1a1a1a);
+      color: #f1f1f1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin-top: 40px;
+      font-size: 1.8rem;
+      text-align: center;
+    }
+
+    .galeria {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 2rem auto 1rem;
+      max-width: 900px;
+    }
+
+    .galeria img {
+      width: 280px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+    }
+
+    .formulario {
+      background-color: #1f1f1f;
+      padding: 2rem;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 40px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    label {
+      font-weight: 600;
+      margin-top: 1rem;
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 0.4rem;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+      background-color: #2a2a2a;
+      color: #fff;
+    }
+
+    input:focus {
+      outline: 2px solid #0078d4;
+    }
+
+    button {
+      margin-top: 1.5rem;
+      padding: 12px;
+      width: 100%;
+      background: linear-gradient(to right, #0078d4, #005fa3);
+      border: none;
+      color: white;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.02);
+    }
+
+    #resultado {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 1.2rem;
+      color: #49e449;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔌 Predicción de Coches Electricos</h1>
+
+  <div class="galeria">
+    <img src="https://media.istockphoto.com/id/1348631007/es/foto/estaci%C3%B3n-de-carga-ev-para-coche-el%C3%A9ctrico-en-concepto-de-energ%C3%ADa-verde-y-energ%C3%ADa-ecol%C3%B3gica.jpg?s=612x612&w=0&k=20&c=IQQlt1Lc6CBcm-xCYDSnI8wji3PMQSiq9Ny0tIKnenc=" alt="Carga ecológica" />
+    
+    <img src="https://static.vecteezy.com/system/resources/previews/022/489/756/non_2x/abstract-speed-electric-cars-in-the-illustration-electric-cars-are-powered-by-electric-energy-future-energy-on-blue-background-photo.jpg" alt="Coche eléctrico futurista" />
+    
+    <img src="https://cdn.computerhoy.com/sites/navi.axelspringer.es/public/media/image/2025/02/coche-electrico-cargando-baterias-4298178.jpg?tf=3840x" alt="Carga rápida" />
+  </div>
+
+  <div class="formulario">
+    <label for="bateria">🔋 Batería (kWh):</label>
+    <input id="bateria" type="number" step="any" placeholder="Ej: 75" />
+
+    <label for="autonomia">📏 Autonomía (km):</label>
+    <input id="autonomia" type="number" step="any" placeholder="Ej: 500" />
+
+    <label for="eficiencia">⚡ Eficiencia (Wh/km):</label>
+    <input id="eficiencia" type="number" step="any" placeholder="Ej: 150" />
+
+    <button onclick="enviarDatos()">Calcular Precio</button>
+    <div id="resultado"></div>
+  </div>
+
+  <script>
+    async function enviarDatos() {
+      const datos = {
+        bateria_kWh: parseFloat(document.getElementById('bateria').value),
+        autonomia_km: parseFloat(document.getElementById('autonomia').value),
+        eficiencia_Whkm: parseFloat(document.getElementById('eficiencia').value)
+      };
+
+      if (
+        isNaN(datos.bateria_kWh) ||
+        isNaN(datos.autonomia_km) ||
+        isNaN(datos.eficiencia_Whkm)
+      ) {
+        document.getElementById("resultado").innerText =
+          "⚠️ Por favor, completa todos los campos correctamente.";
+        return;
+      }
+
+      try {
+        const res = await fetch("http://127.0.0.1:5000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos)
+        });
+
+        const resultado = await res.json();
+        if (resultado.precio_estimado) {
+          document.getElementById("resultado").innerText =
+            `💰 Precio estimado: ${resultado.precio_estimado.toFixed(2)} €`;
+        } else {
+          document.getElementById("resultado").innerText =
+            "⚠️ No se pudo obtener el precio.";
+        }
+      } catch (error) {
+        console.error("Error:", error);
+        document.getElementById("resultado").innerText =
+          "❌ Error al conectar con la API.";
+      }
+    }
+  </script>
+</body>
+</html>
